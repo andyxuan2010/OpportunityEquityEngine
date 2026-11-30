@@ -73,6 +73,7 @@ This index is the starting point for the project's initiative, product design, s
 ```text
 README.md                 Repository orientation
 index.md                  GitHub Pages landing page
+INTEGRATION.md            Parent-site integration build
 docs/
 ├── 00-start-here/        Student orientation and first contribution
 ├── INDEX.md              This documentation index
@@ -86,6 +87,10 @@ docs/
 ├── 08-student-toolkit/   Collaboration, safety, and troubleshooting
 ├── 09-showcase-and-reflection/  Presentation, portfolio, and reflection
 └── 10-opportunity-sources/  700-source opportunity catalog and data-quality rules
+src/OpportunityEquityEngine.Web/  ASP.NET Core prototype frontend
+terraform/                Azure App Service infrastructure
+scripts/                  Parent-site integration build script
+.github/workflows/        Deployment pipeline
 ```
 
 ## Documentation standards
@@ -101,4 +106,4 @@ docs/
 
 ## Current project status
 
-The repository currently contains the initiative charter, bilingual product plans, architecture, student guides, delivery plan, research materials, the 700-source opportunity catalog, implementation guide, toolkit, and visual demo deliverables. The next practical milestone is the vertical-slice application described in [DEMO_IMPLEMENTATION_GUIDE.md](05-build/DEMO_IMPLEMENTATION_GUIDE.html).
+The repository contains the initiative charter, bilingual product plans, architecture, student guides, delivery plan, research materials, the 700-source opportunity catalog, implementation guide, toolkit, and visual demo deliverables. It also contains a working ASP.NET Core prototype frontend with sample data, its Azure App Service Terraform configuration, and the deployment workflow. The next practical milestone is the vertical-slice application described in [DEMO_IMPLEMENTATION_GUIDE.md](05-build/DEMO_IMPLEMENTATION_GUIDE.html).

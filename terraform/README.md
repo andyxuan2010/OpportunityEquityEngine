@@ -33,7 +33,7 @@ Terraform downloads remote modules into that cache. It does not vendor them into
 the repository. Do not run Terraform from this directory without setting
 `TF_DATA_DIR`, or Terraform will create a local `.terraform` directory.
 
-From this directory, configure the remote backend during initialization:
+Run the commands in this section from the `terraform/` directory. Configure the remote backend during initialization:
 
 ```powershell
 terraform init `
@@ -62,13 +62,16 @@ terraform plan -var-file="environments/dev/terraform.tfvars" -out=tfplan
 terraform apply tfplan
 ```
 
-Terraform provisions the App Service but does not publish the application package. The repository workflow at `.github/workflows/deploy-opportunity-appservice.yml` builds and deploys the published ASP.NET Core output after the required Azure OIDC secrets are configured.
+Terraform provisions the App Service but does not publish the application package. The repository workflow at `.github/workflows/deploy-opportunity-appservice.yml` builds and deploys the published ASP.NET Core output to `app-opportunity-dev` in `rg-opportunity-dev`. It runs on every push to `main` and can also be started manually.
 
-Configure these secrets in the GitHub `opportunity-dev` environment:
+The deploy job uses the GitHub `opportunity-dev` environment and signs in to Azure with a service principal client secret. Configure these environment secrets:
 
-- `AZURE_CLIENT_ID`: application ID of the federated deployment identity
+- `AZURE_CLIENT_ID`: application (client) ID of the deployment service principal
+- `AZURE_CLIENT_SECRET`: client secret for that service principal
 - `AZURE_TENANT_ID`: Microsoft Entra tenant ID
 - `AZURE_SUBSCRIPTION_ID`: Azure subscription ID
+
+The deployment identity needs permission to deploy to the App Service. The workflow also requests `id-token: write`, so it could be switched to federated (OIDC) sign-in without a stored secret; that change is not made yet.
 
 ## App Registration, OAuth, and provision gates
 
@@ -76,7 +79,16 @@ The Terraform uses the public [`azure-template` `appregistration` module](https:
 
 When enabled, the configuration generates the App Service callback `/.auth/login/aad/callback`, configures App Service Easy Auth, writes the generated client ID to `AAD_CLIENT_ID`, and optionally creates a client secret. Prefer setting `app_registration_key_vault_id` so the module stores the generated secret in Key Vault. Never put provider secrets in Git or a Terraform example file.
 
-Google and Facebook Easy Auth remain separately configured through their provider client IDs and secure App Service secret settings. The Entra App Registration does not create Google or Facebook OAuth applications.
+Google, Facebook, Apple, and X Easy Auth providers are configured separately through their provider IDs and secure App Service secret settings. The Entra App Registration does not create OAuth applications for any of them. Each provider is enabled only when its input is set:
+
+| Provider | Enabled when | Secret setting |
+|---|---|---|
+| Google | `google_client_id` is set and `google_client_secret_key_vault_id` is set | `GOOGLE_CLIENT_SECRET` (Key Vault reference) |
+| Facebook | `facebook_app_id` is set | `FACEBOOK_APP_SECRET` |
+| Apple | `apple_client_id` is set | `APPLE_CLIENT_SECRET` |
+| X | `x_consumer_key` is set | `X_CONSUMER_SECRET` |
+
+The frontend also has a GitHub sign-in button, but this configuration does not yet define a GitHub provider.
 
 For Google, provide both values through environment variables rather than a
 committed tfvars file:
