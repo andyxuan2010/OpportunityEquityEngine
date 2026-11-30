@@ -68,7 +68,7 @@ else { [System.IO.File]::WriteAllText((Join-Path $outputPath "content.js"), "", 
 
 # Copy only static document assets; Markdown sources and Jekyll files stay in the child build.
 $docsRoot = Join-Path $repoRoot "docs"
-Get-ChildItem -LiteralPath $docsRoot -Recurse -File | Where-Object { $_.Extension -notin @(".md", ".html", ".liquid") } | ForEach-Object {
+Get-ChildItem -LiteralPath $docsRoot -Recurse -File | Where-Object { $_.Name -ne ".gitkeep" -and $_.Extension -notin @(".md", ".html", ".liquid") } | ForEach-Object {
   $relative = [System.IO.Path]::GetRelativePath($docsRoot, $_.FullName)
   $destination = Join-Path $outputPath (Join-Path "docs" $relative)
   New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
