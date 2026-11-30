@@ -15,7 +15,7 @@ pwsh -NoProfile -File scripts/Build-IntegratedContent.ps1 -OutputDirectory _inte
 
 The generated folder is a deployment artifact. Do not commit it. The parent build validates that each HTML page has one `data-integrated-content` root and `data-page-title`, contains no standalone page wrapper or child header/footer, and uses only supported static file types.
 
-Markdown pages are exported to matching `.html` paths, and document assets retain their `docs/` paths so relative links and images continue to work. The stylesheet is scoped to the integrated content root; its palette follows the parent site's light and dark theme.
+Markdown pages are exported to matching `.html` paths, and document assets retain their `docs/` paths so relative links and images continue to work. The integration build keeps the child page structure inside the content fragment: the home hero and localized library cards, and the document reader with its table of contents and library navigation. It omits the child site navigation, footer, and theme toggle so the parent shell remains the only site chrome. The stylesheet is scoped to the integrated content root; its palette follows the parent site's light and dark theme.
 
 ## Add a new parent integration
 
