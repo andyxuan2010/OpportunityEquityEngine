@@ -147,6 +147,18 @@ foreach ($markdownPage in $markdownPages) {
 $css = [System.IO.File]::ReadAllText((Join-Path $repoRoot "assets/css/style.scss"))
 $css = [regex]::Replace($css, '(?ms)^---[ \t]*\r?\n.*?^---[ \t]*\r?\n', "")
 $css = $css.Replace(":root", ":scope").Replace('[data-theme="dark"] body', ':scope[data-theme="dark"]')
+# Embedded pages use the parent site's container (--max-width with the gutter) so every andyxuan.ca page shares one width.
+# These rules are added only to the integrated output; the standalone GitHub Pages site keeps its own widths.
+$css += @'
+
+@media (min-width: 1181px) {
+  .home-page .site-main > .content-shell { width: min(var(--max-width), calc(100% - var(--site-gutter))); max-width: none; }
+}
+.document-shell { width: min(var(--max-width), calc(100% - var(--site-gutter))); max-width: none; }
+@media (max-width: 780px) {
+  .document-shell { width: min(var(--max-width), calc(100% - var(--site-gutter-mobile))); }
+}
+'@
 [System.IO.File]::WriteAllText((Join-Path $outputPath "content.css"), "@scope ([data-integrated-content]) {`n$css`n}`n", [System.Text.UTF8Encoding]::new($false))
 
 $tocScript = Join-Path $repoRoot "assets/js/document-toc.js"
